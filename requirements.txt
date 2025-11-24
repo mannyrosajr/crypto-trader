@@ -1,0 +1,5 @@
+# requirements.txt
+# This file contains the Python packages required to run the system.
+
+# Used for loading the YAML configuration files.
+PyYAML==6.0.1

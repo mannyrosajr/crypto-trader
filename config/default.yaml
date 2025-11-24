@@ -1,0 +1,99 @@
+# Ultimate Autonomous Crypto Trading System - Default Configuration
+# This file contains all user-definable parameters for the trading system.
+# It is loaded at startup and can be swapped for different profiles (e.g., aggressive, conservative).
+
+# -----------------------------------------------------------------------------
+# 1. Market Observation Layer
+# -----------------------------------------------------------------------------
+market_observation:
+  rpc_endpoint: "wss://api.mainnet-beta.solana.com" # Example for Solana
+  data_sources:
+    - "solana_dex_screener"
+    - "birdeye"
+  # Simulation mode settings
+  simulation:
+    enabled: true
+    # A list of mock events to generate for the dry-run mode
+    mock_event_stream:
+      - type: "TokenCreation"
+        token_address: "EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzL7xiH5HwM4AL" # Example: WIF
+        name: "dogwifhat"
+        symbol: "WIF"
+        timestamp: "2025-11-23T10:00:00Z"
+      - type: "Liquidity"
+        token_address: "EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzL7xiH5HwM4AL"
+        liquidity_usd: 50000.0
+        change_amount_usd: 10000.0
+        timestamp: "2025-11-23T10:01:00Z"
+      - type: "PriceUpdate"
+        token_address: "EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzL7xiH5HwM4AL"
+        price_usd: 0.015
+        volume_24h_usd: 1000000.0
+        timestamp: "2025-11-23T10:05:00Z"
+
+# -----------------------------------------------------------------------------
+# 2. Analysis and Scoring Layer
+# -----------------------------------------------------------------------------
+analysis:
+  # Weights for the composite opportunity score (0.0 to 1.0)
+  scoring_weights:
+    risk_score: 0.4
+    momentum_score: 0.3
+    trust_score: 0.3
+  # Thresholds for what is considered "good" or "bad"
+  thresholds:
+    min_liquidity_usd: 10000
+    max_volatility_24h_percent: 200
+    min_trust_score: 0.6
+
+# -----------------------------------------------------------------------------
+# 3. Strategy and Decision Layer
+# -----------------------------------------------------------------------------
+strategy:
+  # The active strategy profile to use
+  active_profile: "default_momentum"
+  profiles:
+    default_momentum:
+      - condition: "analysis.momentum_score > 0.7"
+        action: "BUY"
+      - condition: "analysis.risk_score > 0.8"
+        action: "SELL"
+      - condition: "default"
+        action: "HOLD"
+  cooldown_minutes: 15 # Time to wait between trades on the same token
+
+# -----------------------------------------------------------------------------
+# 4. Safety, Compliance, and Constraints Layer
+# -----------------------------------------------------------------------------
+safety:
+  # Global spending caps
+  spending_caps:
+    per_trade_usd: 100
+    daily_usd: 500
+  # Circuit breakers to halt all activity
+  circuit_breakers:
+    max_daily_drawdown_percent: 20 # Halt if portfolio value drops by this much
+  # Token and contract filtering
+  token_denylist:
+    - "BLACKLISTED_TOKEN_ADDRESS_1"
+  contract_denylist:
+    - "MALICIOUS_CONTRACT_ADDRESS_1"
+
+# -----------------------------------------------------------------------------
+# 5. Logging and Monitoring Layer
+# -----------------------------------------------------------------------------
+logging:
+  level: "INFO" # Verbosity: DEBUG, INFO, WARNING, ERROR
+  log_file: "logs/trading_activity.log"
+  log_rotations: 10 # Number of old log files to keep
+  log_size_mb: 5 # Size at which to rotate logs
+
+# -----------------------------------------------------------------------------
+# 6. Optional Local AI Reasoning Layer
+# -----------------------------------------------------------------------------
+ai_reasoning:
+  enabled: false
+  # Path to a local model (hypothetical)
+  model_path: "models/local_scam_detector_v1.gguf"
+  # Confidence threshold for the AI's recommendations
+  confidence_threshold: 0.75
